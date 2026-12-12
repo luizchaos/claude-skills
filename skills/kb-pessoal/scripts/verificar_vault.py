@@ -10,12 +10,24 @@ Exit code 1 when a problem is found.
 import os
 import re
 import sys
+import unicodedata
 
 SKIP_DIRS = {".obsidian", ".git", ".trash"}
 CODE_RE = re.compile(r"(````.*?````|```.*?```|`[^`\n]*`)", re.S)
 LINK_RE = re.compile(r"!?\[\[([^\]|#^]+)")
 SECRET_RE = re.compile(r"\b\d{6,12}:[A-Za-z0-9_-]{30,}\b|\bptr_[A-Za-z0-9+/=]{20,}|\b(?:sk|sk-ant|sk-or)-[A-Za-z0-9_-]{16,}"
                        r"|\bgh[pousr]_[A-Za-z0-9]{20,}|\bglpat-[A-Za-z0-9_-]{16,}|\bAKIA[0-9A-Z]{16}\b|PRIVATE KEY-----")
+
+
+def nfc(text):
+    """Normalize to NFC so names typed in a note match file names on any OS (macOS may store NFD)."""
+    return unicodedata.normalize("NFC", text)
+
+
+def read_text(path):
+    # Always UTF-8: on Windows the default encoding is cp1252 and accented links would not match.
+    with open(path, encoding="utf-8", errors="replace") as fh:
+        return nfc(fh.read())
 
 
 def frontmatter(text):
@@ -40,6 +52,9 @@ def tag_list(value):
 
 
 def main():
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     if len(sys.argv) < 2:
         print(__doc__)
         return 2
@@ -48,7 +63,8 @@ def main():
     for root, dirs, files in os.walk(vault):
         dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
         for f in files:
-            rel = os.path.relpath(os.path.join(root, f), vault)
+            # Vault-relative path with "/" on every OS, as Obsidian writes it in links.
+            rel = nfc(os.path.relpath(os.path.join(root, f), vault).replace(os.sep, "/"))
             notes[rel] = os.path.join(root, f)
     targets, seen = set(), {}
     for rel in notes:
@@ -62,12 +78,12 @@ def main():
     for rel, path in sorted(notes.items()):
         if not rel.endswith(".md"):
             continue
-        text = open(path, errors="ignore").read()
+        text = read_text(path)
         props = frontmatter(text)
-        in_templates = rel.startswith("Templates" + os.sep)
+        in_templates = rel.startswith("Templates/")
         body = CODE_RE.sub("", text)
         for target in LINK_RE.findall(body):
-            target = target.strip()
+            target = nfc(target.strip()).replace("\\", "/")
             if target not in targets and not in_templates and not target.startswith("<"):
                 problems.append(f"broken link  {rel}  ->  [[{target}]]")
         if not in_templates and os.path.basename(rel) != "CLAUDE.md":
@@ -83,8 +99,8 @@ def main():
     home = os.path.join(vault, "Home.md")
     projects = os.path.join(vault, "Projetos")
     if os.path.isfile(home) and os.path.isdir(projects):
-        home_text = open(home, errors="ignore").read()
-        for p in sorted(os.listdir(projects)):
+        home_text = read_text(home)
+        for p in sorted(nfc(n) for n in os.listdir(projects)):
             if os.path.isdir(os.path.join(projects, p)) and f"[[{p}" not in home_text:
                 problems.append(f"not in Home  Projetos/{p}")
 

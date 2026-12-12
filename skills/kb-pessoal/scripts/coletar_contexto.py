@@ -16,6 +16,8 @@ import json
 import os
 import re
 import subprocess
+import sys
+import unicodedata
 from collections import defaultdict
 
 SECRET_PATTERNS = [
@@ -37,6 +39,10 @@ SECRET_RE = re.compile("|".join(SECRET_PATTERNS))
 LONG_RANDOM_RE = re.compile(r"(?<![\w./-])(?=[A-Za-z0-9+=_]*\d)(?=[A-Za-z0-9+=_]*[A-Z])(?=[A-Za-z0-9+=_]*[a-z])[A-Za-z0-9+=_]{32,}(?![\w./-])")
 
 
+def nfc(text):
+    return unicodedata.normalize("NFC", text)
+
+
 def redact(text):
     text = SECRET_RE.sub("[REDACTED]", text)
     return LONG_RANDOM_RE.sub("[REDACTED]", text)
@@ -44,8 +50,9 @@ def redact(text):
 
 def run(cmd, cwd):
     try:
-        out = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=30)
-        return out.stdout.strip() if out.returncode == 0 else ""
+        out = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=30,
+                             encoding="utf-8", errors="replace")
+        return nfc(out.stdout.strip()) if out.returncode == 0 else ""
     except Exception:
         return ""
 
@@ -56,8 +63,8 @@ def git_root(path):
 
 def head_file(path, limit):
     try:
-        with open(path, errors="ignore") as fh:
-            return fh.read(limit)
+        with open(path, encoding="utf-8", errors="replace") as fh:
+            return nfc(fh.read(limit))
     except OSError:
         return ""
 
@@ -81,7 +88,7 @@ def read_sessions(claude_dir, since):
             sess = {"id": os.path.basename(jsonl)[:8], "first": None, "last": None,
                     "branches": set(), "prompts": [], "summaries": []}
             cwd = None
-            with open(jsonl, errors="ignore") as fh:
+            with open(jsonl, encoding="utf-8", errors="replace") as fh:
                 for raw in fh:
                     try:
                         e = json.loads(raw)
@@ -174,12 +181,15 @@ def write_project(out_dir, path, info, sessions, memories):
             lines += [f"- Summary: {x}" for x in s["summaries"]]
             lines += [f"- [{ts}] {p}" for ts, p in s["prompts"]]
     fname = re.sub(r"[^A-Za-z0-9._-]+", "-", name) + ".md"
-    with open(os.path.join(out_dir, fname), "w") as fh:
+    with open(os.path.join(out_dir, fname), "w", encoding="utf-8", newline="\n") as fh:
         fh.write("\n".join(lines) + "\n")
     return name, fname, len(sessions)
 
 
 def main():
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True)
     ap.add_argument("--scan", action="append", default=[], help="extra folder whose subfolders are projects (repeatable)")
@@ -208,7 +218,7 @@ def main():
         data = by_root[root]
         name, fname, n = write_project(a.out, root, repo_info(root), data["sessions"], data["memories"])
         index.append(f"| {name} | {n} | {fname} |")
-    with open(os.path.join(a.out, "INDEX.md"), "w") as fh:
+    with open(os.path.join(a.out, "INDEX.md"), "w", encoding="utf-8", newline="\n") as fh:
         fh.write("\n".join(index) + "\n")
     print("\n".join(index))
 

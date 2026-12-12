@@ -1,6 +1,6 @@
 {
   "name": "kb-pessoal",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Build or update a personal Obsidian knowledge base from the projects and Claude Code sessions on this computer, and install the global CLAUDE.md on a new computer.",
   "author": { "name": "luizchaos" },
   "repository": "https://github.com/luizchaos/claude-skills",
