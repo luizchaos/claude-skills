@@ -1,0 +1,14 @@
+{
+  "name": "luizchaos",
+  "owner": { "name": "luizchaos" },
+  "metadata": { "description": "Skills pessoais do luizchaos para o Claude, empacotadas como plugins." },
+  "plugins": [
+    {
+      "name": "kb-pessoal",
+      "source": "./skills/kb-pessoal",
+      "description": "Monta ou atualiza a knowledge base pessoal no Obsidian a partir dos projetos e sessões do Claude Code deste computador.",
+      "version": "1.0.0",
+      "category": "productivity"
+    }
+  ]
+}
