@@ -1,0 +1,18 @@
+{
+  "name": "investigacao-patrimonial",
+  "version": "1.0.0",
+  "description": "Investigação patrimonial de devedor em processo judicial brasileiro: lê os autos, busca bens e indícios de ocultação em fontes públicas e gera dossiê com provas.",
+  "author": {
+    "name": "luizchaos"
+  },
+  "repository": "https://github.com/luizchaos/claude-skills",
+  "keywords": [
+    "juridico",
+    "legal",
+    "brasil",
+    "due-diligence"
+  ],
+  "skills": [
+    "./"
+  ]
+}
