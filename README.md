@@ -13,9 +13,26 @@ Skills (Agent Skills) para o Claude.
 - **No Claude (app):** em Configurações → Capabilities → Skills, faça upload da pasta da skill compactada em .zip (a pasta contém `SKILL.md` e, quando houver, `scripts/`).
 - **No Claude Code:** copie a pasta para `~/.claude/skills/` (pessoal) ou `.claude/skills/` (projeto).
 
+### Como plugin do Claude Code
+
+Este repositório também é um marketplace de plugins (`.claude-plugin/marketplace.json`, nome `luizchaos`). Hoje ele publica a skill `kb-pessoal` como plugin:
+
+```bash
+claude plugin marketplace add luizchaos/claude-skills
+claude plugin install kb-pessoal@luizchaos
+```
+
+Ou, dentro de uma sessão: `/plugin install kb-pessoal --marketplace luizchaos/claude-skills`.
+
+Para receber versões novas: `claude plugin marketplace update luizchaos` e `claude plugin update kb-pessoal@luizchaos`. Ao mudar a skill, suba `version` em `skills/kb-pessoal/.claude-plugin/plugin.json` e na entrada do `marketplace.json`.
+
+Se a skill já estiver copiada em `~/.claude/skills/kb-pessoal`, remova a cópia depois de instalar o plugin, para não carregar duas vezes.
+
 ## Estrutura
 
 ```
+.claude-plugin/
+  marketplace.json              # marketplace "luizchaos" (plugins deste repositório)
 skills/
   advogado-analise-de-caso/
     SKILL.md                    # instruções da skill
@@ -25,6 +42,7 @@ skills/
   evernote-knowledge-base/
     SKILL.md                    # instruções da skill (usa o conector do Evernote)
   kb-pessoal/
+    .claude-plugin/plugin.json  # manifesto do plugin kb-pessoal
     SKILL.md                    # instruções da skill
     references/estrutura.md     # estrutura do vault, propriedades, tags e templates
     scripts/
