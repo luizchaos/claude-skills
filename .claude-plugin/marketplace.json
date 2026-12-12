@@ -1,12 +1,44 @@
 {
   "name": "luizchaos",
-  "owner": { "name": "luizchaos" },
-  "metadata": { "description": "Skills pessoais do luizchaos para o Claude, empacotadas como plugins." },
+  "owner": {
+    "name": "luizchaos"
+  },
+  "metadata": {
+    "description": "Skills pessoais do luizchaos para o Claude, empacotadas como plugins."
+  },
   "plugins": [
     {
       "name": "kb-pessoal",
       "source": "./skills/kb-pessoal",
       "description": "Monta ou atualiza a knowledge base pessoal no Obsidian a partir dos projetos e sessões do Claude Code deste computador.",
+      "version": "1.0.0",
+      "category": "productivity"
+    },
+    {
+      "name": "bughunt",
+      "source": "./skills/bughunt",
+      "description": "Investiga a causa raiz de um bug sem mexer no código: hipóteses, filtros de log conferidos, checagem dos exports (inclusive segredos), reprodução e confiança em % a cada resposta.",
+      "version": "1.0.0",
+      "category": "development"
+    },
+    {
+      "name": "storycoder",
+      "source": "./skills/storycoder",
+      "description": "Leva uma story da entrada ao PR mergeado, com portões de aprovação: tabela de aceite, serviços e donos, PRs irmãos, flags por ambiente, plano, worktree, testes reais contra a base e textos do PR.",
+      "version": "1.0.0",
+      "category": "development"
+    },
+    {
+      "name": "investigacao-patrimonial",
+      "source": "./skills/investigacao-patrimonial",
+      "description": "Investigação patrimonial de devedor em processo judicial brasileiro: lê os autos, busca bens e indícios de ocultação em fontes públicas e gera dossiê com provas.",
+      "version": "1.0.0",
+      "category": "productivity"
+    },
+    {
+      "name": "evernote-public-notes-audit",
+      "source": "./skills/evernote-public-notes-audit",
+      "description": "Lista as notas de um caderno do Evernote compartilhadas por link (públicas) e, depois de perguntar, torna todas ou algumas privadas.",
       "version": "1.0.0",
       "category": "productivity"
     }

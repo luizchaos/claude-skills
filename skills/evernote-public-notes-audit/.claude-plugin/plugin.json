@@ -1,0 +1,17 @@
+{
+  "name": "evernote-public-notes-audit",
+  "version": "1.0.0",
+  "description": "List the notes of an Evernote notebook that are shared by link (public) and, after asking, make all or some of them private.",
+  "author": {
+    "name": "luizchaos"
+  },
+  "repository": "https://github.com/luizchaos/claude-skills",
+  "keywords": [
+    "evernote",
+    "privacy",
+    "sharing"
+  ],
+  "skills": [
+    "./"
+  ]
+}
